@@ -1,0 +1,53 @@
+##########@@@SOFT@@@WARE@@@COPY@@@RIGHT@@@##################################
+# DIALOGIC CONFIDENTIAL
+#
+# Copyright (C) 1990-2008 Dialogic Corporation. All Rights Reserved.
+# The source code contained or described herein and all documents related
+# to the source code ("Material") are owned by Dialogic Corporation or its
+# suppliers or licensors. Title to the Material remains with Dialogic Corporation
+# or its suppliers and licensors. The Material contains trade secrets and
+# proprietary and confidential information of Dialogic or its suppliers and
+# licensors. The Material is protected by worldwide copyright and trade secret
+# laws and treaty provisions. No part of the Material may be used, copied,
+# reproduced, modified, published, uploaded, posted, transmitted, distributed,
+# or disclosed in any way without Dialogic's prior express written permission.
+#
+# No license under any patent, copyright, trade secret or other intellectual
+# property right is granted to or conferred upon you by disclosure or delivery
+# of the Materials, either expressly, by implication, inducement, estoppel or
+# otherwise. Any license under such intellectual property rights must be
+# express and approved by Dialogic in writing.
+#
+###################################@@@SOFT@@@WARE@@@COPY@@@RIGHT@@@##########
+############################################################################
+#
+#   Filename:        makefile.all
+#   %date_modified:  Tue Nov 20 14:00:14 2007 %
+#   Description:     Makefile for OSI-API for Windows
+#   
+#############################################################################
+
+.c{obj.dll}.obj:
+	$(cc) $(CFLAGS) $(CVARS) $(cdebug) /Fo$@ $<
+
+
+OBJSCOM = \
+	xx\osi.obj xx\osi_delayf.obj xx\bldinfo.obj
+
+
+# source directory
+$(OBJ_DIR)\osi.obj:	$(OSISRCDIR)\osi_NT.c
+	$(cc) $(CFLAGS) $(CVARS) $(cdebug) /Fo$(OBJ_DIR)\osi.obj $**
+
+$(OBJ_DIR)\osi_delayf.obj:	$(OSISRCDIR)\osi_delayf.c
+	$(cc) $(CFLAGS) $(CVARS) $(cdebug) /Fo$(OBJ_DIR)\osi_delayf.obj $**
+
+$(OBJ_DIR)\bldinfo.obj:	$(OBJ_DIR)\bldinfo.c
+	$(cc) $(CFLAGS) $(CVARS) $(cdebug) /Fo$(OBJ_DIR)\bldinfo.obj $**
+
+$(OBJ_DIR)\bldinfo.c:   makebldinfo
+	echo /* Automatically Generated */> $@
+	echo static char brkt_build_info[] =>> $@
+	-%windir%\system32\whoami > %TEMP%\brkt_tmp & set /p var1=<%TEMP%\brkt_tmp>nul & %windir%\system32\hostname > %TEMP%\brkt_tmp & set /p var2=<%TEMP%\brkt_tmp>nul & date /t > %TEMP%\brkt_tmp & set /p var3=<%TEMP%\brkt_tmp>nul & time /t > %TEMP%\brkt_tmp & set /p var4=<%TEMP%\brkt_tmp>nul & call echo ^"@(#)Built by %^var1:\=\\% on %^var2% at %^var3% %^var4%^";>>$@ & del %TEMP%\brkt_tmp
+
+makebldinfo:

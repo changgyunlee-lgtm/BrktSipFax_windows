@@ -1,0 +1,31 @@
+# Visual Studio build outputs & caches
+Debug/
+Release/
+x64/
+ipch/
+.vs/
+*.ilk
+*.pdb
+*.obj
+*.idb
+*.pch
+*.tlog
+*.log
+*.suo
+*.sdf
+*.opensdf
+*.aps
+*.ncb
+*.opt
+*.plg
+*.user
+*.exe
+
+# Runtime generated directories
+Log/
+RcvTif/
+Recovery/
+
+# Python cache
+WinClient/__pycache__/
+*.pyc

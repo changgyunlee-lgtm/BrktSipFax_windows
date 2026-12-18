@@ -1,0 +1,40 @@
+LIBRARY osidlld
+EXPORTS
+	osiThread_Create
+	osiThread_Wait
+	osiThread_Destroy
+	osiSemaphore_Init
+	osiSemaphore_Destroy
+	osiSemaphore_Increment
+	osiSemaphore_Decrement
+
+	osiMutex_Init
+	osiMutex_Acquire
+	osiMutex_Release
+	osiMutex_Destroy
+
+	osiWait_For_Keyboard_Entry
+	osiWait
+	osiGet_Time
+	osiGet_Millitime
+	osiGet_Time_Stamp
+
+	osiSockets_Init
+	osiSockets_Destroy
+
+	osiSocket_Create
+	osiSocket_Bind
+	osiSocket_Connect
+	osiSocket_Listen
+	osiSocket_Accept
+	osiSocket_Close
+
+	osiSocket_Recv
+	osiSocket_Send
+
+	osiSocket_SetOption
+	osiSocket_GetHostName
+	osiSocket_GetHostByName
+	osiSocket_htons
+
+	osiLastError

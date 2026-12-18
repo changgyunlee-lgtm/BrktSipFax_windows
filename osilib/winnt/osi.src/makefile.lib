@@ -1,0 +1,135 @@
+##########@@@SOFT@@@WARE@@@COPY@@@RIGHT@@@##################################
+# DIALOGIC CONFIDENTIAL
+#
+# Copyright (C) 1990-2008 Dialogic Corporation. All Rights Reserved.
+# The source code contained or described herein and all documents related
+# to the source code ("Material") are owned by Dialogic Corporation or its
+# suppliers or licensors. Title to the Material remains with Dialogic Corporation
+# or its suppliers and licensors. The Material contains trade secrets and
+# proprietary and confidential information of Dialogic or its suppliers and
+# licensors. The Material is protected by worldwide copyright and trade secret
+# laws and treaty provisions. No part of the Material may be used, copied,
+# reproduced, modified, published, uploaded, posted, transmitted, distributed,
+# or disclosed in any way without Dialogic's prior express written permission.
+#
+# No license under any patent, copyright, trade secret or other intellectual
+# property right is granted to or conferred upon you by disclosure or delivery
+# of the Materials, either expressly, by implication, inducement, estoppel or
+# otherwise. Any license under such intellectual property rights must be
+# express and approved by Dialogic in writing.
+#
+###################################@@@SOFT@@@WARE@@@COPY@@@RIGHT@@@##########
+############################################################################
+#
+#   Filename:        makefile
+#   %date_modified:  Thu Apr  9 14:20:52 2009 %
+#   Description:     Makefile for OSI-API for Windows
+#   
+#############################################################################
+
+#Required to keep some versions of Visual Studio from automatically
+#compiling for some sort of debugging and producing a warning
+NODEBUG=1
+
+#Work around a Visual Studio/Windows SDK bug that requires APPVER to be set,
+#or an "incorrect subsystem" warning will be produced by the linker.
+#The values of APPVER allowed depends on the compiler version.
+!IF DEFINED(VS80COMNTOOLS) && DEFINED(VSINSTALLDIR) && "$(VS80COMNTOOLS)" == "$(VSINSTALLDIR)\Common7\Tools\"
+#For VS 2005, set APPVER to 5.01, 5.02, or leave blank.
+!IF "$(CPU)" == "AMD64"
+APPVER=5.02
+!ELSE IF "$(CPU)" == "IA64"
+APPVER=5.01
+!ENDIF
+!ELSE
+#For all other VS versions, set APPVER to 6.0
+APPVER=6.0
+!ENDIF
+
+#Make sure that INCLUDE contains the path to win32.mak, if possible.
+!IF EXIST("$(VCINSTALLDIR)\PlatformSDK\include\win32.mak")
+# Probably VS 2005.
+# The win32.mak file exists with VC in contained PlatformSDK.
+# No need to change INCLUDE.
+!ELSEIF EXIST("$(WINDOWSSDKDIR)Include\win32.mak")
+# Probably VS 2008+.
+# The win32.mak exists in the Windows SDK specified by the WindowsSdkDir
+# env var. No need to change INCLUDE.
+!ELSEIF EXIST("$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v7.1A\Include\win32.mak")
+# Probably VS 2012+.
+# The win32.mak exists in the Windows SDK for 7.1A near the location
+# specified by the WindowsSdkDir env var. Add it to INCLUDE.
+# Note - for VS 2017, "Windows XP Support for C++" must be installed.
+INCLUDE=$(INCLUDE);$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v7.1A\Include
+!ELSEIF EXIST("$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v7.0A\Include\win32.mak")
+# Probably VS 2010+.
+# The win32.mak exists in the Windows SDK for 7.0A near the location
+# specified by the WindowsSdkDir env var. Add it to INCLUDE.
+INCLUDE=$(INCLUDE);$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v7.0A\Include
+!ELSEIF EXIST("$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v5.0\Include\win32.mak")
+# Not sure what VS version this is for
+# The win32.mak exists in the Windows SDK for 5.0 near the location
+# specified by the WindowsSdkDir env var. Add it to INCLUDE.
+INCLUDE=$(INCLUDE);$(WINDOWSSDKDIR)..\..\Microsoft SDKs\Windows\v5.0\Include
+!ELSE
+# The win32.mak not found. An error will probably occur below.
+!ENDIF
+
+
+# Nmake macros for building Windows apps
+!include <win32.mak>
+
+!IF "$(CPU)" == "AMD64"
+LIB_SUBDIR=\x64
+OBJ_COMPONENT=.x64
+!ELSE IF "$(CPU)" == "IA64"
+LIB_SUBDIR=\ia64
+OBJ_COMPONENT=.ia64
+!ELSE
+LIB_SUBDIR=
+OBJ_COMPONENT=
+!ENDIF
+
+OSIROOT=..\..
+OSIINCDIR=$(OSIROOT)\inc
+OSISRCDIR=$(OSIROOT)\osi.src
+OSILIBDIR=$(OSIROOT)\winnt\lib
+OSILIB = $(OSILIBDIR)$(LIB_SUBDIR)\osilib.lib
+
+OBJ_DIR = obj.lib$(OBJ_COMPONENT)
+
+CVARS = $(cvarsmt)
+CFLAGS = $(cflags) -I$(OSIINCDIR) -DWINNT -UMSDOS -U_MSDOS -nologo \
+        -D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE -wd4100 -wd4706 -wd4189
+
+cdebug =
+ldebug =
+
+all: $(OBJ_DIR) $(OSILIBDIR)$(LIB_SUBDIR) $(OSILIB)
+
+include makefile.all
+
+# Can't use variable inside substitution
+!IF "$(OBJ_DIR)" == "obj.lib"
+LIB_OBJSCOM=$(OBJSCOM:xx=obj.lib)
+!ELSEIF "$(OBJ_DIR)" == "obj.lib.x64"
+LIB_OBJSCOM=$(OBJSCOM:xx=obj.lib.x64)
+!ELSEIF "$(OBJ_DIR)" == "obj.lib.ia64"
+LIB_OBJSCOM=$(OBJSCOM:xx=obj.lib.ia64)
+!ENDIF
+
+$(OSILIB):	$(LIB_OBJSCOM) makefile.all makefile.lib
+	$(implib) /OUT:$(OSILIB) @<<
+	$(LIB_OBJSCOM)
+<<
+
+$(OSILIBDIR):
+	-mkdir $(OSILIBDIR)
+
+$(OBJ_DIR):
+	-mkdir $(OBJ_DIR)
+
+!IF "$(LIB_SUBDIR)" != ""
+$(OSILIBDIR)$(LIB_SUBDIR):      $(OSILIBDIR)
+        -mkdir $(OSILIBDIR)$(LIB_SUBDIR)
+!ENDIF
